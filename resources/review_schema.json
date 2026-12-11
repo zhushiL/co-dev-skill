@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CoDevPlanReview",
+  "description": "Structured plan review verdict returned by Codex CLI (gpt-6.2-astra, xhigh) for Antigravity CLI (gemini-4-neon-high).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "summary",
+    "blocking_issues",
+    "human_questions",
+    "non_blocking_suggestions",
+    "verification_notes",
+    "consensus_conditions"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["APPROVED", "NEEDS_REVISION", "NEEDS_HUMAN_INPUT"],
+      "description": "APPROVED only when blocking_issues and human_questions are empty; NEEDS_HUMAN_INPUT when a major ambiguity or product/architecture choice requires asking the human; otherwise NEEDS_REVISION."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Concise overall evaluation of the proposal."
+    },
+    "blocking_issues": {
+      "type": "array",
+      "description": "Issues that MUST be resolved by Gemini 4 Neon before approval. Must be empty when verdict is APPROVED.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "location", "problem", "suggested_fix"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Short stable issue identifier, e.g. B1, B2."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "major"]
+          },
+          "location": {
+            "type": "string",
+            "description": "Affected file path, symbol, interface, or plan section."
+          },
+          "problem": {
+            "type": "string",
+            "description": "Concrete defect, wrong assumption, missing edge case, over-engineering, or unrequested compatibility bloat verified against the codebase."
+          },
+          "suggested_fix": {
+            "type": "string",
+            "description": "Actionable concrete resolution."
+          }
+        }
+      }
+    },
+    "human_questions": {
+      "type": "array",
+      "description": "Concrete questions for the human when there is genuine high-impact uncertainty that cannot be resolved from the codebase. Must be empty unless verdict is NEEDS_HUMAN_INPUT.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "non_blocking_suggestions": {
+      "type": "array",
+      "description": "Optional improvements that do not block execution.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification_notes": {
+      "type": "string",
+      "description": "What files, symbols, or behaviors were checked in the repository to verify the plan."
+    },
+    "consensus_conditions": {
+      "type": "array",
+      "description": "Explicit invariants, simplicity constraints, or test checks that GPT-6.2-Sol must honor during implementation once approved.",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
