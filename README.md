@@ -83,3 +83,7 @@ co-dev-skill/
 └── references/
     └── cli-flags.md             # 实测验证的 agy / codex 参数与会话恢复说明
 ```
+
+## 开源协议
+
+本项目基于 [MIT License](./LICENSE) 开源。
